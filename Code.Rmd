@@ -170,3 +170,24 @@ ggplot(DataR,aes(x = V14,fill = V15)) + geom_bar(position = "fill")
 #### ****conclusion from EDA****
 
 We have removed three variables as they were impossible to work with, the other variables seem to have connections to the decision variable so we will move foward with attempting to create a model with them.
+
+## **Model 1**
+
+First we produce a basic model with all variables.
+
+```{r}
+Base_model<- glm(V15 ~ V1 + V2 + V5 + V6 + V7 + V9 + V10 + V11 + V12 + V13 + V14, data = DataR, family = binomial)
+
+summary(Base_model)
+```
+
+We check the residual plot to see if this is a good fit for the data
+
+```{r}
+hnp(Base_model)
+```
+
+A large portion of the data is outside the model so it isn't a good model.
+
+
+
