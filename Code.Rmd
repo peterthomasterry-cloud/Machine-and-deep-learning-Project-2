@@ -1,1 +1,21 @@
+---
+title: "Machine and deep learning Project 2"
+author: "Peter Terry"
+date: "2026-11-28"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## **Libraries:**
+
+```{r}
+library(janitor)        # Version 2.2.1; This library will let us clean up our data33                       
+library(dplyr)          # Version 1.2.1; This library is used to turn our qualitative data into factors, letting the "summary" command read it easier.
+library(ggplot2)        # Version 4.0.3; This library lets us plot things.
+library(hnp)            # Version 1.2.7;This library lets us make a residual plot
+library(glmnet)         # Version 4.1.10;This library is used to perform lasso and ridge regression
+```
 
