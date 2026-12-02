@@ -88,7 +88,7 @@ We can see a positive correlation between age and income.
 #### ****V2 or Workclass****
 
 ```{r}
-ggplot(DataR,aes(x = V2,fill = V15)) + geom_bar()
+ggplot(DataR,aes(x = V2,fill = V15)) + geom_bar(position = "fill")
 ```
 
 We can see that certain work classes have a much higher percentage of observations being above 50k compared to others.
@@ -96,7 +96,7 @@ We can see that certain work classes have a much higher percentage of observatio
 #### ****V5 or education****
 
 ```{r}
-ggplot(DataR,aes(x = V5,fill = V15)) + geom_bar()
+ggplot(DataR,aes(x = V5,fill = V15)) + geom_bar(position = "fill")
 ```
 
 We can see that the higher education, the more likely you are to having an income above 50k compared to that of lower.
@@ -105,7 +105,7 @@ We can see that the higher education, the more likely you are to having an incom
 #### ****V6 or Marital status****
 
 ```{r}
-ggplot(DataR,aes(x = V6,fill = V15)) + geom_bar()
+ggplot(DataR,aes(x = V6,fill = V15)) + geom_bar(position = "fill")
 ```
 
 We can see that if your married you have a higher probability of having an income above 50k compared to other status's
@@ -113,10 +113,60 @@ We can see that if your married you have a higher probability of having an incom
 #### ****V7 or Occupation****
 
 ```{r}
-ggplot(DataR,aes(x = V7,fill = V15)) + geom_bar()
+ggplot(DataR,aes(x = V7,fill = V15)) + geom_bar(position = "fill")
 ```
 
-Certian Occupations have different chances of having an income above 50k
+Certain Occupations have different chances of having an income above 50k
+
+#### ****V9 or Race****
+
+```{r}
+ggplot(DataR,aes(x = V9,fill = V15)) + geom_bar(position = "fill")
+```
 
 
+#### ****V10 or Sex****
 
+```{r}
+ggplot(DataR,aes(x = V10,fill = V15)) + geom_bar(position = "fill")
+```
+
+Men are twice as likely to have an income of above 50 compared to woman
+
+#### ****V11 or Capital Gain****
+
+```{r}
+ggplot(DataR,aes(x = V15,y = V11)) + geom_boxplot()
+```
+
+#### ****V12 or Capital Loss****
+
+```{r}
+ggplot(DataR,aes(x = V15,y = V12)) + geom_boxplot()
+```
+
+#### ****V13 or Hours_Per_Week****
+
+```{r}
+ggplot(DataR,aes(x = V15,y = V13)) + geom_boxplot()
+```
+
+People that earn More than 50k on average work for longer hours, however there are still outlier's.
+
+#### ****V14 or Native Country****
+
+```{r}
+ggplot(DataR,aes(x = V14,fill = V15)) + geom_bar()
+```
+
+There is a lot more data from the united states compared to other country's, 
+This is probably also skewing the results and may lead to some inaccuracies if we try to use this data set to predict income for anywhere apart from America.
+We can tell this because the other native countries have higher and lower incomes compared to america as you can see with the next graph.
+
+```{r}
+ggplot(DataR,aes(x = V14,fill = V15)) + geom_bar(position = "fill")
+```
+
+#### ****conclusion from EDA****
+
+We have removed three variables as they were impossible to work with, the other variables seem to have connections to the decision variable so we will move foward with attempting to create a model with them.
