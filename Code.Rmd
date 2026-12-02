@@ -19,3 +19,9 @@ library(hnp)            # Version 1.2.7;This library lets us make a residual plo
 library(glmnet)         # Version 4.1.10;This library is used to perform lasso and ridge regression
 ```
 
+## **Data**
+
+```{r}
+income <- read.csv("~/Rstudio/adult/adult.data", header=FALSE) # Change out the insides of the quotes to be the directory of adult data in the zip file.
+```
+
