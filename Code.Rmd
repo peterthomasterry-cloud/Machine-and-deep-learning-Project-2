@@ -25,3 +25,47 @@ library(glmnet)         # Version 4.1.10;This library is used to perform lasso a
 income <- read.csv("~/Rstudio/adult/adult.data", header=FALSE) # Change out the insides of the quotes to be the directory of adult data in the zip file.
 ```
 
+#### **Missing values**
+
+```{r}
+sum(is.na(income))
+```
+
+No missing values.
+
+#### **duplicate values**
+
+```{r}
+get_dupes(income)
+```
+
+there are duplicates so we remove them.
+
+```{r}
+data <- income[!duplicated(income),]
+
+get_dupes(data)
+```
+
+There are no duplicates
+
+#### **Checking data**
+
+```{r}
+summary(data)
+```
+
+#### ** Turning catagories into factors.**
+
+```{r}
+Data <- data %>% mutate(across(where(is.character),as.factor))
+
+summary(Data)
+```
+
+There are missing values that is.na didnt find.
+
+```{r}
+
+```
+
