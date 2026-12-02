@@ -62,10 +62,19 @@ Data <- data %>% mutate(across(where(is.character),as.factor))
 
 summary(Data)
 ```
-
-There are missing values that is.na didnt find.
+#### ** removing unwanted variables**
 
 ```{r}
+DataR <- Data %>% dplyr::select(-V3)
+
+summary(DataR)
 
 ```
+
+
+## **bi variate analysis**
+
+#### ****
+
+
 
