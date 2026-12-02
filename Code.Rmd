@@ -62,19 +62,61 @@ Data <- data %>% mutate(across(where(is.character),as.factor))
 
 summary(Data)
 ```
+
 #### ** removing unwanted variables**
 
+
 ```{r}
-DataR <- Data %>% dplyr::select(-V3)
+DataR <- Data %>% dplyr::select(-V3,-V4,-V8)
 
 summary(DataR)
 
 ```
 
-
 ## **bi variate analysis**
 
-#### ****
+We will test all values against the decision variable (a binary variable V1)in order to look at significance. For a catagorical variable we use box plots and for continuous we use bar charts.
+
+#### ****V1 or Age****
+
+```{r}
+ggplot(DataR,aes(x = V15,y = V1)) + geom_boxplot()
+```
+
+We can see a positive correlation between age and income.
+
+#### ****V2 or Workclass****
+
+```{r}
+ggplot(DataR,aes(x = V2,fill = V15)) + geom_bar()
+```
+
+We can see that certain work classes have a much higher percentage of observations being above 50k compared to others.
+
+#### ****V5 or education****
+
+```{r}
+ggplot(DataR,aes(x = V5,fill = V15)) + geom_bar()
+```
+
+We can see that the higher education, the more likely you are to having an income above 50k compared to that of lower.
+
+
+#### ****V6 or Marital status****
+
+```{r}
+ggplot(DataR,aes(x = V6,fill = V15)) + geom_bar()
+```
+
+We can see that if your married you have a higher probability of having an income above 50k compared to other status's
+
+#### ****V7 or Occupation****
+
+```{r}
+ggplot(DataR,aes(x = V7,fill = V15)) + geom_bar()
+```
+
+Certian Occupations have different chances of having an income above 50k
 
 
 
