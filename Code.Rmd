@@ -12,26 +12,34 @@ knitr::opts_chunk$set(echo = TRUE)
 ## **Libraries:**
 
 ```{r}
-library(janitor)        # Version 2.2.1; This library will let us clean up our data33                       
+library(janitor)        # Version 2.2.1; This library will let us clean up our data.                      
 library(dplyr)          # Version 1.2.1; This library is used to turn our qualitative data into factors, letting the "summary" command read it easier.
 library(ggplot2)        # Version 4.0.3; This library lets us plot things.
-library(hnp)            # Version 1.2.7;This library lets us make a residual plot
-library(glmnet)         # Version 4.1.10;This library is used to perform lasso and ridge regression
+library(hnp)            # Version 1.2.7;This library lets us make a residual plot.
+library(glmnet)         # Version 4.1.10;This library is used to perform lasso and ridge regression.
+library(e1071)          # Version 1.7.17;This library lets us make Support vector machines.
 ```
 
 ## **Data**
 
 ```{r}
-income <- read.csv("~/Rstudio/adult/adult.data", header=FALSE) # Change out the insides of the quotes to be the directory of adult data in the zip file.
+income <- read.csv("~/Rstudio/adult/adult.data", header=FALSE, na.strings = " ?") # Change out the insides of the quotes to be the directory of adult data in the zip file.
 ```
 
 #### **Missing values**
 
 ```{r}
-sum(is.na(income))
+colSums(is.na(income))
 ```
 
-No missing values.
+there are roughly 2k missing values. So we remove them.
+
+```{r}
+data <- na.omit(income)
+sum(is.na(data))
+```
+
+There are no longer any missing values in this data set.
 
 #### **duplicate values**
 
@@ -39,15 +47,7 @@ No missing values.
 get_dupes(income)
 ```
 
-there are duplicates so we remove them.
-
-```{r}
-data <- income[!duplicated(income),]
-
-get_dupes(data)
-```
-
-There are no duplicates
+there are duplicates, However we cannot tell if these are duplicate values or just people with the same result, Because of this we cannot remove them, but we should keep them in mind.
 
 #### **Checking data**
 
@@ -171,9 +171,20 @@ ggplot(DataR,aes(x = V14,fill = V15)) + geom_bar(position = "fill")
 
 We have removed three variables as they were impossible to work with, the other variables seem to have connections to the decision variable so we will move foward with attempting to create a model with them.
 
+## **Set up**
+
+```{r}
+set.seed(42)
+TrainingIndex = sample( 1:nrow(DataR),size = 0.7 * nrow(DataR))
+
+TrainingData = DataR[TrainingIndex,]
+TestingData = DataR[-TrainingIndex,]
+
+```
+
 ## **Model 1**
 
-First we produce a basic model with all variables.
+First we produce a basic logistic regression model with all variables.
 
 ```{r}
 Base_model<- glm(V15 ~ V1 + V2 + V5 + V6 + V7 + V9 + V10 + V11 + V12 + V13 + V14, data = DataR, family = binomial)
@@ -188,6 +199,43 @@ hnp(Base_model)
 ```
 
 A large portion of the data is outside the model so it isn't a good model.
+
+## **model 2**
+
+First we create a linear SVM
+
+```{r}
+tune.out.lin=tune(svm,V15~.,data=TrainingData,kernel = "linear",ranges = list(cost=c(0.01,0.1,1,5)))
+
+BestLinMod = tune.out.lin$best.model
+summary(BestLinMod)
+```
+
+We test it against the test data
+
+```{r}
+table(true= TestingData$V15,pred= predict(tune.out.lin$best.model, newdata = TestingData))
+```
+
+## **model 3**
+
+Now we create a radial SVM
+
+```{r}
+tune.out.rad=tune(svm,V15~.,data=TrainingData,kernel = "radial",ranges = list(cost=c(0.01,0.1,1,5),gamma = c(1,2,3)))
+
+BestRadMod = tune.out.rad$best.model
+summary(BestRadMod)
+
+
+```
+
+We test it against the test data
+
+```{r}
+table(true= TestingData$V15,pred= predict(tune.out.rad$best.model, newdata = TestingData))
+```
+
 
 
 
