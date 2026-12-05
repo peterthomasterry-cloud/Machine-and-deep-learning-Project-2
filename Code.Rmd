@@ -15,9 +15,10 @@ knitr::opts_chunk$set(echo = TRUE)
 library(janitor)        # Version 2.2.1; This library will let us clean up our data.                      
 library(dplyr)          # Version 1.2.1; This library is used to turn our qualitative data into factors, letting the "summary" command read it easier.
 library(ggplot2)        # Version 4.0.3; This library lets us plot things.
-library(hnp)            # Version 1.2.7;This library lets us make a residual plot.
+library(hnp)            # Version 1.2.7; This library lets us make a residual plot.
 library(glmnet)         # Version 4.1.10;This library is used to perform lasso and ridge regression.
 library(e1071)          # Version 1.7.17;This library lets us make Support vector machines.
+library(keras3)         # Version 1.5.1; This library is used to perform
 ```
 
 ## **Data**
@@ -29,14 +30,14 @@ income <- read.csv("~/Rstudio/adult/adult.data", header=FALSE, na.strings = " ?"
 #### **Missing values**
 
 ```{r}
-colSums(is.na(income))
+sum(is.na(income))   #Sums all missing info
 ```
 
-there are roughly 2k missing values. So we remove them.
+there are roughly 4k missing values. So we remove them. 
 
 ```{r}
-data <- na.omit(income)
-sum(is.na(data))
+data <- na.omit(income)          #Creates a data set from income just without any observations that have a missing value ( ?) 
+sum(is.na(data))                 # Checks to see that all missing values are removed
 ```
 
 There are no longer any missing values in this data set.
@@ -44,7 +45,7 @@ There are no longer any missing values in this data set.
 #### **duplicate values**
 
 ```{r}
-get_dupes(income)
+get_dupes(data)                # Tells us the amount of dupes in data
 ```
 
 there are duplicates, However we cannot tell if these are duplicate values or just people with the same result, Because of this we cannot remove them, but we should keep them in mind.
@@ -58,7 +59,7 @@ summary(data)
 #### ** Turning catagories into factors.**
 
 ```{r}
-Data <- data %>% mutate(across(where(is.character),as.factor))
+Data <- data %>% mutate(across(where(is.character),as.factor))    #Turns all character's in the data set into factors
 
 summary(Data)
 ```
@@ -67,7 +68,7 @@ summary(Data)
 
 
 ```{r}
-DataR <- Data %>% dplyr::select(-V3,-V4,-V8)
+DataR <- Data %>% dplyr::select(-V3,-V4,-V8)                     # Removes collumns V3 V4 and V8 from the data set
 
 summary(DataR)
 
@@ -174,11 +175,11 @@ We have removed three variables as they were impossible to work with, the other 
 ## **Set up**
 
 ```{r}
-set.seed(42)
-TrainingIndex = sample( 1:nrow(DataR),size = 0.7 * nrow(DataR))
+set.seed(42)                                                       #Keeps randomness the same so we can get the same results
+TrainingIndex = sample( 1:nrow(DataR),size = 0.7 * nrow(DataR))    # randomly takes 70 Percent of the data
 
-TrainingData = DataR[TrainingIndex,]
-TestingData = DataR[-TrainingIndex,]
+TrainingData = DataR[TrainingIndex,]                               # Training Data is 70 Percent of the data
+TestingData = DataR[-TrainingIndex,]                               # Testing data is the rest
 
 ```
 
@@ -227,13 +228,56 @@ tune.out.rad=tune(svm,V15~.,data=TrainingData,kernel = "radial",ranges = list(co
 BestRadMod = tune.out.rad$best.model
 summary(BestRadMod)
 
-
 ```
 
 We test it against the test data
 
 ```{r}
 table(true= TestingData$V15,pred= predict(tune.out.rad$best.model, newdata = TestingData))
+```
+
+## **Model 4**
+
+Make the data useable for keras
+
+```{r}
+x_train = model.matrix(~.-V15 - 1, data = TrainingData)  # Seperates the variables from the decision variable in training data
+
+x_test = model.matrix(~ . -V15 - 1, data = TestingData)  # Seperates the variables from the decision variable in Testing Data
+
+
+y_train = as.numeric(trimws(as.character(TrainingData$V15)) == ">50K") # Turns TrainingData's decision variable into a binary 0 or 1
+
+y_test = as.numeric(trimws(as.character(TestingData$V15)) == ">50K") # Turns TestingData's decision variable into a binary 0 or 1
+
+
+train_means = colMeans(x_train)                              # Gets the means from all collumns of the data set
+
+train_stand_dev = apply(x_train, 2, sd)                            #Creates a standered deviation
+ 
+Good_data = is.finite(train_stand_dev) & train_stand_dev > 0        # We use this to find all variables where standered deviation is 0 or not a number.
+
+X_train = x_train[, Good_data, drop = FALSE]                    # we make the training data set remove all variables that aren't in "Good_data"
+
+X_test = x_test[, Good_data, drop = FALSE]                     # we make the test data set remove all variables that aren't in "Good_data"
+
+Train_means = train_means[Good_data]                          # Removes all variables that arent in "Good_data" from the mean
+
+Train_Stand_Dev = train_stand_dev[Good_data]                  # Removes all variables that arent in "Good_data" from the standered deviation
+
+X_Train = scale( X_train, center = Train_means, scale = Train_Stand_Dev)  #We use the scale command to standerdize the Training data in order for the nueral network to read it better
+
+X_Test = scale( X_test, center = Train_means, scale = Train_Stand_Dev)    #We use the scale command to standerdize the Testing data in order for the nueral network to read it better
+
+Model4 = keras_model_sequential() %>% layer_dense(units = 64, activation = "relu", input_shape = c(ncol(X_Train))) %>% layer_dropout(rate = 0.3) %>% layer_dense(units = 32, activation = "relu") %>% layer_dense(units = 1, activation = "sigmoid")
+
+Model4 %>% compile(optimizer = "rmsprop", loss = "binary_crossentropy", metrics = c("accuracy"))
+
+history = Model4 %>% fit(X_Train, y_train, epochs = 50, batch_size=128, validation_split = 0.2)
+
+Model4 %>% evaluate(X_Test, y_test)
+
+
 ```
 
 
